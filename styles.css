@@ -1,0 +1,136 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f4f6f8;
+  color: #1c2733;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+header h1 { margin: 0 0 4px; font-size: 2rem; }
+.tagline { margin: 0 0 24px; color: #5a6b7a; }
+
+h2 { font-size: 1.2rem; margin: 24px 0 12px; }
+
+.add-form {
+  background: #fff;
+  border: 1px solid #dbe2e8;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.add-form form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.add-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3c4a57;
+}
+
+.add-form input {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #c3ced7;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.add-form button {
+  grid-column: 1 / -1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-form button:hover { background: #1d4ed8; }
+
+.filters { margin-top: 20px; display: flex; gap: 8px; }
+
+.filter-btn {
+  padding: 6px 14px;
+  border: 1px solid #c3ced7;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #1c2733;
+  border-color: #1c2733;
+  color: #fff;
+}
+
+.perk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+
+.perk-card {
+  background: #fff;
+  border: 1px solid #dbe2e8;
+  border-left: 5px solid #2563eb;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.perk-card.soon { border-left-color: #d97706; }
+.perk-card.expired { border-left-color: #dc2626; }
+
+.perk-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.perk-top h3 { margin: 0; font-size: 1.05rem; }
+.provider { color: #5a6b7a; font-size: 0.9rem; }
+
+.badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge.soon { background: #fef3c7; color: #92400e; }
+.badge.expired { background: #fee2e2; color: #991b1b; }
+
+.perk-notes { margin: 8px 0 0; color: #3c4a57; font-size: 0.95rem; }
+.expiry-date { margin: 4px 0 0; color: #5a6b7a; font-size: 0.85rem; }
+
+.delete-btn {
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: 1px solid #e5a3a3;
+  border-radius: 6px;
+  background: #fff;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.delete-btn:hover { background: #fee2e2; }
+
+.empty-state { color: #5a6b7a; }
+
+footer { margin-top: 32px; color: #5a6b7a; font-size: 0.85rem; }

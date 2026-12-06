@@ -1,0 +1,55 @@
+# PerkWatch
+
+**PerkWatch** is a free-perk expiry tracker. Add the free trials, cloud credits,
+and promo offers you have claimed, and PerkWatch counts down the days left so
+nothing expires unnoticed.
+
+Built for **MLH Global Hack Week: Open Source Week**.
+
+## How to run
+
+No build step, no dependencies, no server needed. Just open `index.html` in a
+browser, or serve the folder from any static host (for example
+`python3 -m http.server` and visit `http://localhost:8000`).
+
+## Features
+
+- **Add a perk** — name, provider, expiry date, and optional notes.
+- **Days-left countdown** — every perk shows a badge with how many days are left.
+- **Expiring-soon highlight** — perks expiring within 7 days are highlighted in amber.
+- **Expired highlight** — expired perks are highlighted in red.
+- **Delete** — remove a perk you no longer track.
+- **Filters** — All / Expiring soon / Expired.
+- **Persistence** — perks are saved in `localStorage`, so they survive reloads.
+- **Sample data** — three realistic sample perks are seeded on first run.
+- **Weekly digest** — `scripts/weekly-digest.js` reads `perks.json` and writes a
+  Markdown digest (`digest.md`) of what expires in the next 7 days and what
+  already expired. A GitHub Actions workflow
+  (`.github/workflows/weekly-digest.yml`) runs it every Monday and commits the
+  updated digest back to the repo.
+
+## Built with Cursor & Grok Bot
+
+- **Cursor** was the AI pair-programming assistant used to build this app:
+  the HTML, CSS, and JavaScript for the tracker, plus the digest script, were
+  written with Cursor's AI-assisted editing.
+- **Grok Bot** is the automation piece: the scheduled weekly-digest workflow
+  drafts the weekly expiry digest, ready to be posted via Grok Bot so the
+  community gets a regular reminder of which perks are about to expire.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The app page |
+| `styles.css` | App styling |
+| `app.js` | Tracker logic (add / list / filter / delete / localStorage) |
+| `perks.json` | Sample perks as data |
+| `scripts/weekly-digest.js` | Dependency-free Node script that generates `digest.md` |
+| `.github/workflows/weekly-digest.yml` | Weekly scheduled digest workflow |
+| `digest.md` | Generated weekly digest (created by running the script) |
+| `LICENSE` | MIT License |
+
+## License
+
+MIT — see `LICENSE`.

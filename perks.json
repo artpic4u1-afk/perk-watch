@@ -1,0 +1,23 @@
+[
+  {
+    "id": "seed-1",
+    "name": "AI Pro free trial",
+    "provider": "Example AI",
+    "expiry": "2026-12-11",
+    "notes": "Trial ends soon — decide whether to keep it."
+  },
+  {
+    "id": "seed-2",
+    "name": "Cloud starter credits",
+    "provider": "Example Cloud",
+    "expiry": "2027-01-15",
+    "notes": "$100 in credits, use before they expire."
+  },
+  {
+    "id": "seed-3",
+    "name": "Music streaming trial",
+    "provider": "Example Music",
+    "expiry": "2026-12-03",
+    "notes": "Already expired — check if it auto-renewed."
+  }
+]

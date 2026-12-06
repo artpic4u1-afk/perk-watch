@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PerkWatch — Free-Perk Expiry Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>PerkWatch</h1>
+      <p class="tagline">Never let a free perk expire unnoticed.</p>
+    </header>
+
+    <section class="add-form">
+      <h2>Add a perk</h2>
+      <form id="perk-form">
+        <label>
+          Perk name
+          <input type="text" id="perk-name" placeholder="e.g. Cloud free trial" required maxlength="100">
+        </label>
+        <label>
+          Provider
+          <input type="text" id="perk-provider" placeholder="e.g. Example Cloud" required maxlength="100">
+        </label>
+        <label>
+          Expiry date
+          <input type="date" id="perk-expiry" required>
+        </label>
+        <label>
+          Notes
+          <input type="text" id="perk-notes" placeholder="Optional notes" maxlength="200">
+        </label>
+        <button type="submit">Add perk</button>
+      </form>
+    </section>
+
+    <section class="filters">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="soon">Expiring soon</button>
+      <button type="button" class="filter-btn" data-filter="expired">Expired</button>
+    </section>
+
+    <section>
+      <h2>Your perks</h2>
+      <p id="empty-state" class="empty-state" hidden>No perks yet. Add one above to start tracking.</p>
+      <ul id="perk-list" class="perk-list"></ul>
+    </section>
+
+    <footer>
+      <p>PerkWatch — built for MLH Global Hack Week: Open Source Week. Data is stored only in your browser (localStorage).</p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
