@@ -42,6 +42,13 @@
       <button type="button" class="filter-btn" data-filter="expired">Expired</button>
     </section>
 
+    <section class="data-actions" aria-label="Perk data">
+      <button type="button" id="export-perks">Export JSON</button>
+      <button type="button" id="import-perks">Import JSON</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </section>
+    <p id="transfer-status" class="transfer-status" role="status" aria-live="polite" hidden></p>
+
     <section>
       <h2>Your perks</h2>
       <p id="empty-state" class="empty-state" hidden>No perks yet. Add one above to start tracking.</p>

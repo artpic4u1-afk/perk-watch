@@ -59,6 +59,93 @@ function savePerks(perks) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(perks));
 }
 
+function isValidPerk(perk) {
+  if (!perk || typeof perk !== "object" || Array.isArray(perk)) return false;
+  if (typeof perk.id !== "string" || !perk.id.trim()) return false;
+  if (typeof perk.name !== "string" || !perk.name.trim()) return false;
+  if (typeof perk.provider !== "string" || !perk.provider.trim()) return false;
+  if (typeof perk.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(perk.expiry)) return false;
+  var expiry = new Date(perk.expiry + "T00:00:00.000Z");
+  if (isNaN(expiry.getTime()) || toISODate(expiry) !== perk.expiry) return false;
+  return perk.notes === undefined || typeof perk.notes === "string";
+}
+
+function setTransferStatus(message, isError) {
+  var status = document.getElementById("transfer-status");
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+  status.hidden = !message;
+}
+
+function exportPerks() {
+  var blob = new Blob([JSON.stringify(loadPerks(), null, 2)], { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+  link.href = url;
+  link.download = "perk-watch-perks.json";
+  link.click();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  setTransferStatus("Perks exported as perk-watch-perks.json.", false);
+}
+
+function importPerks(file) {
+  file.text().then(function (text) {
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      setTransferStatus("This file is not valid JSON. Choose a valid PerkWatch JSON file.", true);
+      return;
+    }
+    if (!Array.isArray(parsed)) {
+      setTransferStatus("This file must contain a JSON array of perks.", true);
+      return;
+    }
+
+    var imported = [];
+    var seenIds = Object.create(null);
+    var skipped = 0;
+    parsed.forEach(function (perk) {
+      if (!isValidPerk(perk) || seenIds[perk.id]) {
+        skipped += 1;
+        return;
+      }
+      seenIds[perk.id] = true;
+      imported.push({
+        id: perk.id,
+        name: perk.name,
+        provider: perk.provider,
+        expiry: perk.expiry,
+        notes: perk.notes || ""
+      });
+    });
+
+    if (!imported.length) {
+      setTransferStatus("No valid perks were found; existing perks were not changed.", true);
+      return;
+    }
+
+    var current = loadPerks();
+    if (current.length && !window.confirm("Replace your " + current.length + " existing perks with " + imported.length + " imported perks?")) {
+      setTransferStatus("Import canceled. Existing perks were not changed.", false);
+      return;
+    }
+
+    try {
+      savePerks(imported);
+    } catch (e) {
+      setTransferStatus("Could not save imported perks.", true);
+      return;
+    }
+    render();
+    var message = "Imported " + imported.length + " perk" + (imported.length === 1 ? "" : "s") + ".";
+    if (skipped) message += " Skipped " + skipped + " invalid entr" + (skipped === 1 ? "y" : "ies") + ".";
+    setTransferStatus(message, false);
+  }).catch(function () {
+    setTransferStatus("Could not read this file. Choose a valid PerkWatch JSON file.", true);
+  });
+}
+
 // Days left, counting from the start of today. Negative = expired.
 function daysLeft(expiry) {
   var today = new Date();
@@ -166,5 +253,14 @@ function onFilterClick(event) {
 document.getElementById("perk-form").addEventListener("submit", addPerk);
 document.getElementById("perk-list").addEventListener("click", onListClick);
 document.querySelector(".filters").addEventListener("click", onFilterClick);
+document.getElementById("export-perks").addEventListener("click", exportPerks);
+document.getElementById("import-perks").addEventListener("click", function () {
+  document.getElementById("import-file").click();
+});
+document.getElementById("import-file").addEventListener("change", function (event) {
+  var file = event.target.files[0];
+  if (file) importPerks(file);
+  event.target.value = "";
+});
 
 render();
