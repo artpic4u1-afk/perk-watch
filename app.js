@@ -18,16 +18,14 @@ function addDays(date, days) {
 
 function seedPerks() {
   var today = new Date();
-  return [
+  var perks = [
     {
-      id: "seed-1",
       name: "AI Pro free trial",
       provider: "Example AI",
       expiry: toISODate(addDays(today, 5)),
       notes: "Trial ends soon — decide whether to keep it."
     },
     {
-      id: "seed-2",
       name: "Cloud starter credits",
       provider: "Example Cloud",
       expiry: toISODate(addDays(today, 40)),
@@ -36,7 +34,6 @@ function seedPerks() {
       currency: "USD"
     },
     {
-      id: "seed-3",
       name: "Music streaming trial",
       provider: "Example Music",
       expiry: toISODate(addDays(today, -3)),
@@ -45,6 +42,10 @@ function seedPerks() {
       currency: "CNY"
     }
   ];
+  perks.forEach(function (perk) {
+    perk.id = createPerkId(perks);
+  });
+  return perks;
 }
 
 function loadPerks() {
