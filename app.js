@@ -366,7 +366,7 @@ function syncCurrencyInput() {
   otherCurrency.parentNode.hidden = !isOther;
   otherCurrency.disabled = !isOther;
   otherCurrency.required = isOther && amount !== "";
-  if (!isOther) otherCurrency.setCustomValidity("");
+  if (!isOther || amount === "") otherCurrency.setCustomValidity("");
 }
 
 function onListClick(event) {
@@ -403,6 +403,9 @@ function onSortChange(event) {
 document.getElementById("perk-form").addEventListener("submit", addPerk);
 document.getElementById("perk-currency").addEventListener("change", syncCurrencyInput);
 document.getElementById("perk-amount").addEventListener("input", syncCurrencyInput);
+document.getElementById("perk-other-currency").addEventListener("input", function (event) {
+  event.target.setCustomValidity("");
+});
 document.getElementById("perk-list").addEventListener("click", onListClick);
 document.querySelector(".filters").addEventListener("click", onFilterClick);
 document.getElementById("perk-search").addEventListener("input", onSearchInput);
