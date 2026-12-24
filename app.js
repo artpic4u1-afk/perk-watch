@@ -78,7 +78,8 @@ function isValidPerk(perk) {
   if (perk.notes !== undefined && typeof perk.notes !== "string") return false;
   if (perk.amount !== undefined && (typeof perk.amount !== "number" || !isFinite(perk.amount) || perk.amount < 0)) return false;
   if (perk.currency !== undefined && !normalizeCurrency(perk.currency)) return false;
-  return perk.addedAt === undefined || (typeof perk.addedAt === "number" && isFinite(perk.addedAt));
+  if (perk.addedAt !== undefined && (typeof perk.addedAt !== "number" || !isFinite(perk.addedAt))) return false;
+  return perk.createdAt === undefined || (typeof perk.createdAt === "number" && isFinite(perk.createdAt));
 }
 
 function normalizeCurrency(value) {
@@ -149,7 +150,8 @@ function importPerks(file) {
         provider: perk.provider,
         expiry: perk.expiry,
         notes: perk.notes || "",
-        addedAt: perk.addedAt
+        addedAt: perk.addedAt,
+        createdAt: perk.createdAt
       });
       if (perk.amount !== undefined) {
         imported[imported.length - 1].amount = perk.amount;
@@ -174,6 +176,7 @@ function importPerks(file) {
       setTransferStatus("Could not save imported perks.", true);
       return;
     }
+    resetPerkForm();
     render();
     var message = imported.length
       ? "Imported " + imported.length + " perk" + (imported.length === 1 ? "" : "s") + "."
@@ -221,6 +224,7 @@ function normalizeSearchText(value) {
 var currentFilter = "all";
 var currentSearch = "";
 var currentSort = "expiry-asc";
+var editingPerkId = null;
 
 function loadSort() {
   try {
@@ -315,13 +319,16 @@ function render() {
       '<p class="expiry-date">Expires: ' + escapeHtml(perk.expiry) + '</p>' +
       (value ? '<p class="perk-amount">Amount: ' + escapeHtml(formatAmount(value.amount, value.currency)) + '</p>' : "") +
       (perk.notes ? '<p class="perk-notes">' + escapeHtml(perk.notes) + '</p>' : "") +
-      '<button type="button" class="delete-btn" data-id="' + escapeHtml(perk.id) + '">Delete</button>';
+      '<div class="perk-actions">' +
+      '<button type="button" class="edit-btn" data-id="' + escapeHtml(perk.id) + '">Edit</button>' +
+      '<button type="button" class="duplicate-btn" data-id="' + escapeHtml(perk.id) + '">Duplicate</button>' +
+      '<button type="button" class="delete-btn" data-id="' + escapeHtml(perk.id) + '">Delete</button>' +
+      '</div>';
     list.appendChild(li);
   });
 }
 
-function addPerk(event) {
-  event.preventDefault();
+function readPerkFormValues() {
   var name = document.getElementById("perk-name").value.trim();
   var provider = document.getElementById("perk-provider").value.trim();
   var expiry = document.getElementById("perk-expiry").value;
@@ -331,30 +338,56 @@ function addPerk(event) {
   var currencyChoice = document.getElementById("perk-currency").value;
   var otherCurrency = document.getElementById("perk-other-currency");
   var currency = currencyChoice === "Other" ? normalizeCurrency(otherCurrency.value) : currencyChoice;
-  if (!name || !provider || !expiry) return;
-  if (amount !== null && (!isFinite(amount) || amount < 0)) return;
+  if (!name || !provider || !expiry) return null;
+  if (amount !== null && (!isFinite(amount) || amount < 0)) return null;
   otherCurrency.setCustomValidity(amount !== null && currencyChoice === "Other" && !currency ? "Enter a three-letter currency code." : "");
   if (amount !== null && !currency) {
     otherCurrency.reportValidity();
-    return;
+    return null;
   }
 
-  var perks = loadPerks();
-  var perk = {
-    id: "perk-" + Date.now().toString(36),
+  var values = {
     name: name,
     provider: provider,
     expiry: expiry,
     notes: notes
   };
   if (amount !== null) {
-    perk.amount = amount;
-    perk.currency = currency || "USD";
+    values.amount = amount;
+    values.currency = currency || "USD";
   }
-  perks.push(perk);
+  return values;
+}
+
+function createPerkId(perks) {
+  var id;
+  do {
+    id = "perk-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  } while (perks.some(function (perk) { return perk.id === id; }));
+  return id;
+}
+
+function addPerk(event) {
+  event.preventDefault();
+  var values = readPerkFormValues();
+  if (!values) return;
+
+  var perks = loadPerks();
+  if (editingPerkId) {
+    var editIndex = perks.findIndex(function (perk) { return perk.id === editingPerkId; });
+    if (editIndex === -1) {
+      resetPerkForm();
+      return;
+    }
+    perks[editIndex] = Object.assign({}, perks[editIndex], values);
+  } else {
+    perks.push(Object.assign({
+      id: createPerkId(perks),
+      createdAt: Date.now()
+    }, values));
+  }
   savePerks(perks);
-  event.target.reset();
-  syncCurrencyInput();
+  resetPerkForm();
   render();
 }
 
@@ -369,10 +402,77 @@ function syncCurrencyInput() {
   if (!isOther || amount === "") otherCurrency.setCustomValidity("");
 }
 
+function setFormMode(isEditing) {
+  document.querySelector(".add-form h2").textContent = isEditing ? "Edit perk" : "Add a perk";
+  document.getElementById("perk-submit").textContent = isEditing ? "Save changes" : "Add perk";
+  document.getElementById("cancel-edit").hidden = !isEditing;
+}
+
+function resetPerkForm() {
+  editingPerkId = null;
+  document.getElementById("perk-form").reset();
+  var otherCurrency = document.getElementById("perk-other-currency");
+  otherCurrency.setCustomValidity("");
+  setFormMode(false);
+  syncCurrencyInput();
+}
+
+function startEditing(id) {
+  var perk = loadPerks().find(function (item) { return item.id === id; });
+  if (!perk) return;
+  editingPerkId = perk.id;
+  document.getElementById("perk-name").value = perk.name;
+  document.getElementById("perk-provider").value = perk.provider;
+  document.getElementById("perk-expiry").value = perk.expiry;
+  document.getElementById("perk-notes").value = perk.notes || "";
+  document.getElementById("perk-amount").value = perk.amount === undefined ? "" : String(perk.amount);
+  var savedCurrency = normalizeCurrency(perk.currency);
+  var currencyInput = document.getElementById("perk-currency");
+  var otherCurrency = document.getElementById("perk-other-currency");
+  if (savedCurrency && CURRENCIES.indexOf(savedCurrency) !== -1) {
+    currencyInput.value = savedCurrency;
+    otherCurrency.value = "";
+  } else if (savedCurrency) {
+    currencyInput.value = "Other";
+    otherCurrency.value = savedCurrency;
+  } else {
+    currencyInput.value = "USD";
+    otherCurrency.value = "";
+  }
+  otherCurrency.setCustomValidity("");
+  setFormMode(true);
+  syncCurrencyInput();
+}
+
+function duplicatePerk(id) {
+  var perks = loadPerks();
+  var perk = perks.find(function (item) { return item.id === id; });
+  if (!perk) return;
+  var now = Date.now();
+  var duplicate = Object.assign({}, perk, {
+    id: createPerkId(perks),
+    name: perk.name + " (copy)",
+    createdAt: now
+  });
+  if (perk.addedAt !== undefined) duplicate.addedAt = now;
+  perks.push(duplicate);
+  savePerks(perks);
+  render();
+}
+
 function onListClick(event) {
-  var btn = event.target.closest(".delete-btn");
+  var btn = event.target.closest(".edit-btn, .duplicate-btn, .delete-btn");
   if (!btn) return;
   var id = btn.getAttribute("data-id");
+  if (btn.classList.contains("edit-btn")) {
+    startEditing(id);
+    return;
+  }
+  if (btn.classList.contains("duplicate-btn")) {
+    duplicatePerk(id);
+    return;
+  }
+  if (editingPerkId === id) resetPerkForm();
   savePerks(loadPerks().filter(function (p) { return p.id !== id; }));
   render();
 }
@@ -407,6 +507,7 @@ document.getElementById("perk-other-currency").addEventListener("input", functio
   event.target.setCustomValidity("");
 });
 document.getElementById("perk-list").addEventListener("click", onListClick);
+document.getElementById("cancel-edit").addEventListener("click", resetPerkForm);
 document.querySelector(".filters").addEventListener("click", onFilterClick);
 document.getElementById("perk-search").addEventListener("input", onSearchInput);
 document.getElementById("perk-sort").addEventListener("change", onSortChange);
@@ -422,4 +523,5 @@ document.getElementById("import-file").addEventListener("change", function (even
 
 currentSort = loadSort();
 document.getElementById("perk-sort").value = currentSort;
+resetPerkForm();
 render();
