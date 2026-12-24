@@ -21,6 +21,7 @@ browser, or serve the folder from any static host (for example
 - **Delete** — remove a perk you no longer track.
 - **Filters** — All / Expiring soon / Expired.
 - **Persistence** — perks are saved in `localStorage`, so they survive reloads.
+- **JSON backup** — export all perks to a JSON file, or import a JSON file to replace the current list. Invalid entries are skipped.
 - **Sample data** — three realistic sample perks are seeded on first run.
 - **Weekly digest** — `scripts/weekly-digest.js` reads `perks.json` and writes a
   Markdown digest (`digest.md`) of what expires in the next 7 days and what
@@ -43,7 +44,7 @@ browser, or serve the folder from any static host (for example
 | --- | --- |
 | `index.html` | The app page |
 | `styles.css` | App styling |
-| `app.js` | Tracker logic (add / list / filter / delete / localStorage) |
+| `app.js` | Tracker logic (add / list / filter / delete / import / export / localStorage) |
 | `perks.json` | Sample perks as data |
 | `scripts/weekly-digest.js` | Dependency-free Node script that generates `digest.md` |
 | `.github/workflows/weekly-digest.yml` | Weekly scheduled digest workflow |

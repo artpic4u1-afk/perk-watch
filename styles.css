@@ -79,6 +79,23 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
   color: #fff;
 }
 
+.data-actions { margin-top: 12px; display: flex; gap: 8px; }
+
+.data-actions button {
+  padding: 6px 14px;
+  border: 1px solid #c3ced7;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c2733;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.data-actions button:hover { background: #e9eef2; }
+
+.transfer-status { margin: 8px 0 0; color: #3c4a57; font-size: 0.9rem; }
+.transfer-status.error { color: #b91c1c; }
+
 .perk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 
 .perk-card {
