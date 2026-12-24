@@ -40,6 +40,8 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
   color: #3c4a57;
 }
 
+.add-form label[hidden] { display: none; }
+
 .add-form input,
 .add-form select {
   margin-top: 4px;
