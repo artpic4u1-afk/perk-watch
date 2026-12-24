@@ -62,6 +62,7 @@ function savePerks(perks) {
 function isValidPerk(perk) {
   if (!perk || typeof perk !== "object" || Array.isArray(perk)) return false;
   if (typeof perk.id !== "string" || !perk.id.trim()) return false;
+  if (/[\u0000-\u001f\u007f]/.test(perk.id)) return false;
   if (typeof perk.name !== "string" || !perk.name.trim()) return false;
   if (typeof perk.provider !== "string" || !perk.provider.trim()) return false;
   if (typeof perk.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(perk.expiry)) return false;
