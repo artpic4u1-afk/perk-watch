@@ -218,7 +218,7 @@ function escapeHtml(str) {
 }
 
 function normalizeSearchText(value) {
-  return String(value).toLocaleLowerCase().replace(/\u03c2/g, "\u03c3");
+  return String(value).toLocaleLowerCase().replace(/\u03c2/g, "\u03c3").replace(/\s+/g, " ");
 }
 
 var currentFilter = "all";
