@@ -379,7 +379,12 @@ function addPerk(event) {
       resetPerkForm();
       return;
     }
-    perks[editIndex] = Object.assign({}, perks[editIndex], values);
+    var updatedPerk = Object.assign({}, perks[editIndex], values);
+    if (values.amount === undefined) {
+      delete updatedPerk.amount;
+      delete updatedPerk.currency;
+    }
+    perks[editIndex] = updatedPerk;
   } else {
     perks.push(Object.assign({
       id: createPerkId(perks),
