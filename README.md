@@ -28,6 +28,7 @@ browser, or serve the folder from any static host (for example
 - **Empty state** — a helpful message appears when no perks match the current search and filter.
 - **Persistence** — perks are saved in `localStorage`, so they survive reloads.
 - **JSON backup** — export all perks, including amounts, currencies, and creation timestamps, to a JSON file, or import a JSON file to replace the current list. Invalid entries are skipped; older files without amount fields or timestamps remain supported.
+- **Calendar reminders** — export upcoming perks as an iCalendar (`.ics`) file with an all-day expiry event and reminders at the start of the local calendar day 7 days and 1 day before expiry. Whole-day relative triggers avoid embedding a timezone or shifting by an elapsed-hour offset across daylight-saving changes; calendar clients interpret the all-day date locally.
 - **Sample data** — three realistic sample perks are seeded on first run.
 - **Weekly digest** — `scripts/weekly-digest.js` reads `perks.json` and writes a
   Markdown digest (`digest.md`) of what expires in the next 7 days and what
@@ -50,7 +51,7 @@ browser, or serve the folder from any static host (for example
 | --- | --- |
 | `index.html` | The app page |
 | `styles.css` | App styling |
-| `app.js` | Tracker logic (add / edit / duplicate / list / search / sort / filter / delete / import / export / localStorage) |
+| `app.js` | Tracker logic (add / edit / duplicate / list / search / sort / filter / delete / import / JSON and calendar export / localStorage) |
 | `perks.json` | Sample perks as data |
 | `scripts/weekly-digest.js` | Dependency-free Node script that generates `digest.md` |
 | `.github/workflows/weekly-digest.yml` | Weekly scheduled digest workflow |
