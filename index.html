@@ -50,9 +50,12 @@
         </label>
         <label>
           Notes
-          <input type="text" id="perk-notes" placeholder="Optional notes" maxlength="200">
+          <textarea id="perk-notes" placeholder="Optional notes" maxlength="200" rows="2"></textarea>
         </label>
-        <button type="submit">Add perk</button>
+        <div class="form-actions">
+          <button type="submit" id="perk-submit">Add perk</button>
+          <button type="button" id="cancel-edit" hidden>Cancel</button>
+        </div>
       </form>
     </section>
 
