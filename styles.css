@@ -43,7 +43,8 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
 .add-form label[hidden] { display: none; }
 
 .add-form input,
-.add-form select {
+.add-form select,
+.add-form textarea {
   margin-top: 4px;
   padding: 8px 10px;
   border: 1px solid #c3ced7;
@@ -52,6 +53,8 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
   background: #fff;
   color: #1c2733;
 }
+
+.add-form textarea { resize: vertical; }
 
 .form-actions {
   grid-column: 1 / -1;
