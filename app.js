@@ -121,6 +121,112 @@ function exportPerks() {
   setTransferStatus("Perks exported as perk-watch-perks.json.", false);
 }
 
+function escapeICSText(value) {
+  return String(value)
+    .replace(/\r\n|\r|\n/g, "\n")
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\n/g, "\\n")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
+}
+
+function foldICSLine(line) {
+  var folded = [];
+  var current = "";
+  var byteLength = 0;
+  for (var i = 0; i < line.length;) {
+    var codePoint = line.codePointAt(i);
+    var character = String.fromCodePoint(codePoint);
+    var characterBytes = codePoint <= 0x7f ? 1 : codePoint <= 0x7ff ? 2 : codePoint <= 0xffff ? 3 : 4;
+    if (byteLength + characterBytes > 75) {
+      folded.push(current);
+      current = " " + character;
+      byteLength = 1 + characterBytes;
+    } else {
+      current += character;
+      byteLength += characterBytes;
+    }
+    i += character.length;
+  }
+  folded.push(current);
+  return folded.join("\r\n");
+}
+
+function addDaysToISODate(value, days) {
+  var parts = value.split("-");
+  var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + days));
+  return date.toISOString().slice(0, 10);
+}
+
+function buildCalendar(perks) {
+  var lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//PerkWatch//Calendar Export//EN",
+    "CALSCALE:GREGORIAN"
+  ];
+  var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+
+  perks.forEach(function (perk) {
+    var amount = amountInfo(perk);
+    var description = ["Provider: " + perk.provider];
+    if (amount) description.push("Amount: " + formatAmount(amount.amount, amount.currency));
+    if (perk.notes) description.push("Notes: " + perk.notes);
+
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:" + encodeURIComponent(perk.id) + "@perkwatch",
+      "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + perk.expiry.replace(/-/g, ""),
+      "DTEND;VALUE=DATE:" + addDaysToISODate(perk.expiry, 1).replace(/-/g, ""),
+      "SUMMARY:" + escapeICSText("Perk expires: " + perk.name),
+      "DESCRIPTION:" + escapeICSText(description.join("\n")),
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:" + escapeICSText("Perk expires in 7 days: " + perk.name),
+      "TRIGGER:-P6DT15H",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:" + escapeICSText("Perk expires in 1 day: " + perk.name),
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT"
+    );
+  });
+
+  lines.push("END:VCALENDAR");
+  return lines.map(foldICSLine).join("\r\n") + "\r\n";
+}
+
+function getUpcomingPerks(perks) {
+  return perks.filter(function (perk) {
+    return isValidPerk(perk) && daysLeft(perk.expiry) >= 0;
+  });
+}
+
+function exportCalendar() {
+  var upcoming = getUpcomingPerks(loadPerks());
+  var status = document.getElementById("calendar-status");
+  if (!upcoming.length) {
+    document.getElementById("export-calendar").disabled = true;
+    status.textContent = "No upcoming perks to export.";
+    status.hidden = false;
+    return;
+  }
+
+  var blob = new Blob([buildCalendar(upcoming)], { type: "text/calendar;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+  link.href = url;
+  link.download = "perk-watch-calendar.ics";
+  link.click();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  status.textContent = "Calendar exported as perk-watch-calendar.ics.";
+  status.hidden = false;
+}
+
 function importPerks(file) {
   file.text().then(function (text) {
     var parsed;
@@ -263,6 +369,8 @@ function render() {
   var list = document.getElementById("perk-list");
   var empty = document.getElementById("empty-state");
   var summary = document.getElementById("perk-summary");
+  var calendarButton = document.getElementById("export-calendar");
+  var calendarStatus = document.getElementById("calendar-status");
   var soonCount = 0;
   var expiredCount = 0;
   var valuesByCurrency = Object.create(null);
@@ -286,6 +394,11 @@ function render() {
   }).join(" · ");
   summary.textContent = "Total perks: " + perks.length + " · Expiring within 7 days: " + soonCount + " · Expired: " + expiredCount +
     (valueSummary ? " · Value: " + valueSummary : "");
+
+  var upcomingPerks = getUpcomingPerks(perks);
+  calendarButton.disabled = upcomingPerks.length === 0;
+  calendarStatus.textContent = upcomingPerks.length ? "" : "No upcoming perks to export.";
+  calendarStatus.hidden = upcomingPerks.length > 0;
 
   var query = normalizeSearchText(currentSearch.trim());
   var visible = sortPerks(perks).filter(function (perk) {
@@ -517,6 +630,7 @@ document.querySelector(".filters").addEventListener("click", onFilterClick);
 document.getElementById("perk-search").addEventListener("input", onSearchInput);
 document.getElementById("perk-sort").addEventListener("change", onSortChange);
 document.getElementById("export-perks").addEventListener("click", exportPerks);
+document.getElementById("export-calendar").addEventListener("click", exportCalendar);
 document.getElementById("import-perks").addEventListener("click", function () {
   document.getElementById("import-file").click();
 });
