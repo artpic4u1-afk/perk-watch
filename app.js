@@ -182,6 +182,10 @@ function escapeHtml(str) {
   });
 }
 
+function normalizeSearchText(value) {
+  return String(value).toLocaleLowerCase().replace(/\u03c2/g, "\u03c3");
+}
+
 var currentFilter = "all";
 var currentSearch = "";
 var currentSort = "expiry-asc";
@@ -233,12 +237,12 @@ function render() {
   });
   summary.textContent = "Total perks: " + perks.length + " · Expiring within 7 days: " + soonCount + " · Expired: " + expiredCount;
 
-  var query = currentSearch.trim().toLocaleLowerCase();
+  var query = normalizeSearchText(currentSearch.trim());
   var visible = sortPerks(perks).filter(function (perk) {
     if (currentFilter === "soon" && statusOf(perk) !== "soon") return false;
     if (currentFilter === "expired" && statusOf(perk) !== "expired") return false;
     if (query) {
-      var searchable = [perk.name, perk.provider, perk.notes || ""].join(" ").toLocaleLowerCase();
+      var searchable = normalizeSearchText([perk.name, perk.provider, perk.notes || ""].join(" "));
       if (searchable.indexOf(query) === -1) return false;
     }
     return true;
