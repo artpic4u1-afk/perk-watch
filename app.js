@@ -121,7 +121,7 @@ function importPerks(file) {
       });
     });
 
-    if (!imported.length) {
+    if (parsed.length && !imported.length) {
       setTransferStatus("No valid perks were found; existing perks were not changed.", true);
       return;
     }
@@ -139,7 +139,9 @@ function importPerks(file) {
       return;
     }
     render();
-    var message = "Imported " + imported.length + " perk" + (imported.length === 1 ? "" : "s") + ".";
+    var message = imported.length
+      ? "Imported " + imported.length + " perk" + (imported.length === 1 ? "" : "s") + "."
+      : "Restored an empty perks list.";
     if (skipped) message += " Skipped " + skipped + " invalid entr" + (skipped === 1 ? "y" : "ies") + ".";
     setTransferStatus(message, false);
   }).catch(function () {
