@@ -131,6 +131,14 @@ function escapeICSText(value) {
     .replace(/;/g, "\\;");
 }
 
+function encodePerkId(id) {
+  var encoded = "";
+  for (var i = 0; i < id.length; i += 1) {
+    encoded += ("0000" + id.charCodeAt(i).toString(16)).slice(-4);
+  }
+  return encoded;
+}
+
 function foldICSLine(line) {
   var folded = [];
   var current = "";
@@ -176,7 +184,7 @@ function buildCalendar(perks) {
 
     lines.push(
       "BEGIN:VEVENT",
-      "UID:" + encodeURIComponent(perk.id) + "@perkwatch",
+      "UID:" + encodePerkId(perk.id) + "@perkwatch",
       "DTSTAMP:" + stamp,
       "DTSTART;VALUE=DATE:" + perk.expiry.replace(/-/g, ""),
       "DTEND;VALUE=DATE:" + addDaysToISODate(perk.expiry, 1).replace(/-/g, ""),
