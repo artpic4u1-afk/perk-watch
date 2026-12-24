@@ -109,7 +109,6 @@ function importPerks(file) {
     var imported = [];
     var seenIds = Object.create(null);
     var skipped = 0;
-    var importedAt = Date.now();
     parsed.forEach(function (perk) {
       if (!isValidPerk(perk) || seenIds[perk.id]) {
         skipped += 1;
@@ -122,7 +121,7 @@ function importPerks(file) {
         provider: perk.provider,
         expiry: perk.expiry,
         notes: perk.notes || "",
-        addedAt: perk.addedAt === undefined ? importedAt - parsed.length + imported.length : perk.addedAt
+        addedAt: perk.addedAt
       });
     });
 
@@ -211,9 +210,7 @@ function sortPerks(perks) {
       return compareNames(a.perk, b.perk) || a.perk.expiry.localeCompare(b.perk.expiry);
     }
     if (currentSort === "recently-added") {
-      var aAdded = typeof a.perk.addedAt === "number" ? a.perk.addedAt : a.index;
-      var bAdded = typeof b.perk.addedAt === "number" ? b.perk.addedAt : b.index;
-      return bAdded - aAdded || b.index - a.index;
+      return b.index - a.index;
     }
     return a.perk.expiry.localeCompare(b.perk.expiry) || compareNames(a.perk, b.perk);
   }).map(function (item) {
@@ -285,8 +282,7 @@ function addPerk(event) {
     name: name,
     provider: provider,
     expiry: expiry,
-    notes: notes,
-    addedAt: Date.now()
+    notes: notes
   });
   savePerks(perks);
   event.target.reset();
