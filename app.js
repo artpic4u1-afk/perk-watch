@@ -2,6 +2,8 @@
 // Data lives in localStorage under the key below; nothing leaves the browser.
 
 var STORAGE_KEY = "perkWatch.perks.v1";
+var SORT_STORAGE_KEY = "perkWatch.sort.v1";
+var SORT_OPTIONS = ["expiry-asc", "expiry-desc", "name-asc", "recently-added"];
 
 function toISODate(date) {
   return date.toISOString().slice(0, 10);
@@ -68,7 +70,8 @@ function isValidPerk(perk) {
   if (typeof perk.expiry !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(perk.expiry)) return false;
   var expiry = new Date(perk.expiry + "T00:00:00.000Z");
   if (isNaN(expiry.getTime()) || toISODate(expiry) !== perk.expiry) return false;
-  return perk.notes === undefined || typeof perk.notes === "string";
+  if (perk.notes !== undefined && typeof perk.notes !== "string") return false;
+  return perk.addedAt === undefined || (typeof perk.addedAt === "number" && isFinite(perk.addedAt));
 }
 
 function setTransferStatus(message, isError) {
@@ -106,6 +109,7 @@ function importPerks(file) {
     var imported = [];
     var seenIds = Object.create(null);
     var skipped = 0;
+    var importedAt = Date.now();
     parsed.forEach(function (perk) {
       if (!isValidPerk(perk) || seenIds[perk.id]) {
         skipped += 1;
@@ -117,7 +121,8 @@ function importPerks(file) {
         name: perk.name,
         provider: perk.provider,
         expiry: perk.expiry,
-        notes: perk.notes || ""
+        notes: perk.notes || "",
+        addedAt: perk.addedAt === undefined ? importedAt - parsed.length + imported.length : perk.addedAt
       });
     });
 
@@ -179,24 +184,76 @@ function escapeHtml(str) {
 }
 
 var currentFilter = "all";
+var currentSearch = "";
+var currentSort = "expiry-asc";
+
+function loadSort() {
+  try {
+    var saved = localStorage.getItem(SORT_STORAGE_KEY);
+    return SORT_OPTIONS.indexOf(saved) !== -1 ? saved : "expiry-asc";
+  } catch (e) {
+    return "expiry-asc";
+  }
+}
+
+function compareNames(a, b) {
+  return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+}
+
+function sortPerks(perks) {
+  return perks.map(function (perk, index) {
+    return { perk: perk, index: index };
+  }).sort(function (a, b) {
+    if (currentSort === "expiry-desc") {
+      return b.perk.expiry.localeCompare(a.perk.expiry) || compareNames(a.perk, b.perk);
+    }
+    if (currentSort === "name-asc") {
+      return compareNames(a.perk, b.perk) || a.perk.expiry.localeCompare(b.perk.expiry);
+    }
+    if (currentSort === "recently-added") {
+      var aAdded = typeof a.perk.addedAt === "number" ? a.perk.addedAt : a.index;
+      var bAdded = typeof b.perk.addedAt === "number" ? b.perk.addedAt : b.index;
+      return bAdded - aAdded || b.index - a.index;
+    }
+    return a.perk.expiry.localeCompare(b.perk.expiry) || compareNames(a.perk, b.perk);
+  }).map(function (item) {
+    return item.perk;
+  });
+}
 
 function render() {
   var perks = loadPerks();
   var list = document.getElementById("perk-list");
   var empty = document.getElementById("empty-state");
+  var summary = document.getElementById("perk-summary");
+  var soonCount = 0;
+  var expiredCount = 0;
 
-  var sorted = perks.slice().sort(function (a, b) {
-    return daysLeft(a.expiry) - daysLeft(b.expiry);
+  perks.forEach(function (perk) {
+    var status = statusOf(perk);
+    if (status === "soon") soonCount += 1;
+    if (status === "expired") expiredCount += 1;
   });
+  summary.textContent = "Total perks: " + perks.length + " · Expiring within 7 days: " + soonCount + " · Expired: " + expiredCount;
 
-  var visible = sorted.filter(function (perk) {
-    if (currentFilter === "soon") return statusOf(perk) === "soon";
-    if (currentFilter === "expired") return statusOf(perk) === "expired";
+  var query = currentSearch.trim().toLocaleLowerCase();
+  var visible = sortPerks(perks).filter(function (perk) {
+    if (currentFilter === "soon" && statusOf(perk) !== "soon") return false;
+    if (currentFilter === "expired" && statusOf(perk) !== "expired") return false;
+    if (query) {
+      var searchable = [perk.name, perk.provider, perk.notes || ""].join(" ").toLocaleLowerCase();
+      if (searchable.indexOf(query) === -1) return false;
+    }
     return true;
   });
 
   list.innerHTML = "";
   empty.hidden = visible.length > 0;
+  if (!visible.length) {
+    empty.textContent = perks.length
+      ? "No perks match your current search and filter. Try a different term or choose All."
+      : "No perks yet. Add one above to start tracking.";
+  }
 
   visible.forEach(function (perk) {
     var status = statusOf(perk);
@@ -228,7 +285,8 @@ function addPerk(event) {
     name: name,
     provider: provider,
     expiry: expiry,
-    notes: notes
+    notes: notes,
+    addedAt: Date.now()
   });
   savePerks(perks);
   event.target.reset();
@@ -253,9 +311,24 @@ function onFilterClick(event) {
   render();
 }
 
+function onSearchInput(event) {
+  currentSearch = event.target.value;
+  render();
+}
+
+function onSortChange(event) {
+  currentSort = SORT_OPTIONS.indexOf(event.target.value) !== -1 ? event.target.value : "expiry-asc";
+  try {
+    localStorage.setItem(SORT_STORAGE_KEY, currentSort);
+  } catch (e) {}
+  render();
+}
+
 document.getElementById("perk-form").addEventListener("submit", addPerk);
 document.getElementById("perk-list").addEventListener("click", onListClick);
 document.querySelector(".filters").addEventListener("click", onFilterClick);
+document.getElementById("perk-search").addEventListener("input", onSearchInput);
+document.getElementById("perk-sort").addEventListener("change", onSortChange);
 document.getElementById("export-perks").addEventListener("click", exportPerks);
 document.getElementById("import-perks").addEventListener("click", function () {
   document.getElementById("import-file").click();
@@ -266,4 +339,6 @@ document.getElementById("import-file").addEventListener("change", function (even
   event.target.value = "";
 });
 
+currentSort = loadSort();
+document.getElementById("perk-sort").value = currentSort;
 render();

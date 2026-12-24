@@ -36,10 +36,26 @@
       </form>
     </section>
 
-    <section class="filters">
+    <section class="filters" aria-label="Filter perks">
       <button type="button" class="filter-btn active" data-filter="all">All</button>
       <button type="button" class="filter-btn" data-filter="soon">Expiring soon</button>
       <button type="button" class="filter-btn" data-filter="expired">Expired</button>
+    </section>
+
+    <section class="list-controls" aria-label="Search and sort perks">
+      <label for="perk-search">
+        Search perks
+        <input type="search" id="perk-search" placeholder="Name, provider, or notes" autocomplete="off">
+      </label>
+      <label for="perk-sort">
+        Sort by
+        <select id="perk-sort">
+          <option value="expiry-asc">Expiry (soonest first)</option>
+          <option value="expiry-desc">Expiry (latest first)</option>
+          <option value="name-asc">Name A–Z</option>
+          <option value="recently-added">Recently added</option>
+        </select>
+      </label>
     </section>
 
     <section class="data-actions" aria-label="Perk data">
@@ -51,7 +67,8 @@
 
     <section>
       <h2>Your perks</h2>
-      <p id="empty-state" class="empty-state" hidden>No perks yet. Add one above to start tracking.</p>
+      <p id="perk-summary" class="perk-summary"></p>
+      <p id="empty-state" class="empty-state" hidden></p>
       <ul id="perk-list" class="perk-list"></ul>
     </section>
 
