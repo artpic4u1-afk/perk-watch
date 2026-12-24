@@ -20,6 +20,10 @@ browser, or serve the folder from any static host (for example
 - **Expired highlight** — expired perks are highlighted in red.
 - **Delete** — remove a perk you no longer track.
 - **Filters** — All / Expiring soon / Expired.
+- **Search** — filter by perk name, provider, or notes; search combines with the selected filter.
+- **Sorting** — sort by soonest expiry (default), latest expiry, name A–Z, or recently added. The selected sort is saved in `localStorage`.
+- **Summary** — see total, expiring-within-7-days, and expired counts above the list; counts are independent of search and filters.
+- **Empty state** — a helpful message appears when no perks match the current search and filter.
 - **Persistence** — perks are saved in `localStorage`, so they survive reloads.
 - **JSON backup** — export all perks to a JSON file, or import a JSON file to replace the current list. Invalid entries are skipped.
 - **Sample data** — three realistic sample perks are seeded on first run.
@@ -44,7 +48,7 @@ browser, or serve the folder from any static host (for example
 | --- | --- |
 | `index.html` | The app page |
 | `styles.css` | App styling |
-| `app.js` | Tracker logic (add / list / filter / delete / import / export / localStorage) |
+| `app.js` | Tracker logic (add / list / search / sort / filter / delete / import / export / localStorage) |
 | `perks.json` | Sample perks as data |
 | `scripts/weekly-digest.js` | Dependency-free Node script that generates `digest.md` |
 | `.github/workflows/weekly-digest.yml` | Weekly scheduled digest workflow |

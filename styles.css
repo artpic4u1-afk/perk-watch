@@ -79,6 +79,34 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
   color: #fff;
 }
 
+.list-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.65fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.list-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #3c4a57;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.list-controls input,
+.list-controls select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #c3ced7;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c2733;
+  font: inherit;
+}
+
 .data-actions { margin-top: 12px; display: flex; gap: 8px; }
 
 .data-actions button {
@@ -97,6 +125,7 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
 .transfer-status.error { color: #b91c1c; }
 
 .perk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.perk-summary { margin: -4px 0 12px; color: #5a6b7a; font-size: 0.9rem; }
 
 .perk-card {
   background: #fff;
@@ -149,5 +178,10 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
 .delete-btn:hover { background: #fee2e2; }
 
 .empty-state { color: #5a6b7a; }
+
+@media (max-width: 520px) {
+  .list-controls { grid-template-columns: 1fr; }
+  .filters { flex-wrap: wrap; }
+}
 
 footer { margin-top: 32px; color: #5a6b7a; font-size: 0.85rem; }
