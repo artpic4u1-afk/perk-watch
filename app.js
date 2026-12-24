@@ -364,6 +364,7 @@ function syncCurrencyInput() {
   var otherCurrency = document.getElementById("perk-other-currency");
   var isOther = currency === "Other";
   otherCurrency.parentNode.hidden = !isOther;
+  otherCurrency.disabled = !isOther;
   otherCurrency.required = isOther && amount !== "";
   if (!isOther) otherCurrency.setCustomValidity("");
 }
