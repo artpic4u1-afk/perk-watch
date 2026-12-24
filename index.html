@@ -29,6 +29,26 @@
           <input type="date" id="perk-expiry" required>
         </label>
         <label>
+          Amount (optional)
+          <input type="number" id="perk-amount" min="0" step="any" placeholder="Optional amount" inputmode="decimal">
+        </label>
+        <label>
+          Currency
+          <select id="perk-currency">
+            <option value="USD" selected>USD</option>
+            <option value="CNY">CNY</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="JPY">JPY</option>
+            <option value="HKD">HKD</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label hidden>
+          Other currency code
+          <input type="text" id="perk-other-currency" placeholder="e.g. CAD" maxlength="3" autocomplete="off">
+        </label>
+        <label>
           Notes
           <input type="text" id="perk-notes" placeholder="Optional notes" maxlength="200">
         </label>
