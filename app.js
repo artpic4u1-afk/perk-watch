@@ -4,6 +4,7 @@
 var STORAGE_KEY = "perkWatch.perks.v1";
 var SORT_STORAGE_KEY = "perkWatch.sort.v1";
 var SORT_OPTIONS = ["expiry-asc", "expiry-desc", "name-asc", "recently-added"];
+var CURRENCIES = ["USD", "CNY", "EUR", "GBP", "JPY", "HKD"];
 
 function toISODate(date) {
   return date.toISOString().slice(0, 10);
@@ -30,14 +31,18 @@ function seedPerks() {
       name: "Cloud starter credits",
       provider: "Example Cloud",
       expiry: toISODate(addDays(today, 40)),
-      notes: "$100 in credits, use before they expire."
+      notes: "$100 in credits, use before they expire.",
+      amount: 100,
+      currency: "USD"
     },
     {
       id: "seed-3",
       name: "Music streaming trial",
       provider: "Example Music",
       expiry: toISODate(addDays(today, -3)),
-      notes: "Already expired — check if it auto-renewed."
+      notes: "Already expired — check if it auto-renewed.",
+      amount: 300,
+      currency: "CNY"
     }
   ];
 }
@@ -71,7 +76,30 @@ function isValidPerk(perk) {
   var expiry = new Date(perk.expiry + "T00:00:00.000Z");
   if (isNaN(expiry.getTime()) || toISODate(expiry) !== perk.expiry) return false;
   if (perk.notes !== undefined && typeof perk.notes !== "string") return false;
+  if (perk.amount !== undefined && (typeof perk.amount !== "number" || !isFinite(perk.amount) || perk.amount < 0)) return false;
+  if (perk.currency !== undefined && !normalizeCurrency(perk.currency)) return false;
   return perk.addedAt === undefined || (typeof perk.addedAt === "number" && isFinite(perk.addedAt));
+}
+
+function normalizeCurrency(value) {
+  if (typeof value !== "string") return null;
+  var currency = value.trim().toUpperCase();
+  return CURRENCIES.indexOf(currency) !== -1 || /^[A-Z]{3}$/.test(currency) ? currency : null;
+}
+
+function amountInfo(perk) {
+  if (!perk || typeof perk.amount !== "number" || !isFinite(perk.amount) || perk.amount < 0) return null;
+  return { amount: perk.amount, currency: normalizeCurrency(perk.currency) || "USD" };
+}
+
+function formatAmount(amount, currency) {
+  var formatted;
+  try {
+    formatted = new Intl.NumberFormat(undefined, { style: "currency", currency: currency }).format(amount);
+  } catch (e) {
+    formatted = amount.toFixed(2);
+  }
+  return formatted + " " + currency;
 }
 
 function setTransferStatus(message, isError) {
@@ -123,6 +151,10 @@ function importPerks(file) {
         notes: perk.notes || "",
         addedAt: perk.addedAt
       });
+      if (perk.amount !== undefined) {
+        imported[imported.length - 1].amount = perk.amount;
+        imported[imported.length - 1].currency = normalizeCurrency(perk.currency) || "USD";
+      }
     });
 
     if (parsed.length && !imported.length) {
@@ -229,13 +261,27 @@ function render() {
   var summary = document.getElementById("perk-summary");
   var soonCount = 0;
   var expiredCount = 0;
+  var valuesByCurrency = Object.create(null);
+  var valueCurrencies = [];
 
   perks.forEach(function (perk) {
     var status = statusOf(perk);
     if (status === "soon") soonCount += 1;
     if (status === "expired") expiredCount += 1;
+    var value = status === "expired" ? null : amountInfo(perk);
+    if (value) {
+      if (!Object.prototype.hasOwnProperty.call(valuesByCurrency, value.currency)) {
+        valuesByCurrency[value.currency] = 0;
+        valueCurrencies.push(value.currency);
+      }
+      valuesByCurrency[value.currency] += value.amount;
+    }
   });
-  summary.textContent = "Total perks: " + perks.length + " · Expiring within 7 days: " + soonCount + " · Expired: " + expiredCount;
+  var valueSummary = valueCurrencies.map(function (currency) {
+    return formatAmount(valuesByCurrency[currency], currency);
+  }).join(" · ");
+  summary.textContent = "Total perks: " + perks.length + " · Expiring within 7 days: " + soonCount + " · Expired: " + expiredCount +
+    (valueSummary ? " · Value: " + valueSummary : "");
 
   var query = normalizeSearchText(currentSearch.trim());
   var visible = sortPerks(perks).filter(function (perk) {
@@ -258,6 +304,7 @@ function render() {
 
   visible.forEach(function (perk) {
     var status = statusOf(perk);
+    var value = amountInfo(perk);
     var li = document.createElement("li");
     li.className = "perk-card" + (status === "soon" ? " soon" : status === "expired" ? " expired" : "");
     li.innerHTML =
@@ -266,6 +313,7 @@ function render() {
       '<span class="badge' + (status === "soon" ? " soon" : status === "expired" ? " expired" : "") + '">' +
       escapeHtml(badgeText(perk)) + '</span>' +
       '<p class="expiry-date">Expires: ' + escapeHtml(perk.expiry) + '</p>' +
+      (value ? '<p class="perk-amount">Amount: ' + escapeHtml(formatAmount(value.amount, value.currency)) + '</p>' : "") +
       (perk.notes ? '<p class="perk-notes">' + escapeHtml(perk.notes) + '</p>' : "") +
       '<button type="button" class="delete-btn" data-id="' + escapeHtml(perk.id) + '">Delete</button>';
     list.appendChild(li);
@@ -278,19 +326,46 @@ function addPerk(event) {
   var provider = document.getElementById("perk-provider").value.trim();
   var expiry = document.getElementById("perk-expiry").value;
   var notes = document.getElementById("perk-notes").value.trim();
+  var amountText = document.getElementById("perk-amount").value.trim();
+  var amount = amountText ? Number(amountText) : null;
+  var currencyChoice = document.getElementById("perk-currency").value;
+  var otherCurrency = document.getElementById("perk-other-currency");
+  var currency = currencyChoice === "Other" ? normalizeCurrency(otherCurrency.value) : currencyChoice;
   if (!name || !provider || !expiry) return;
+  if (amount !== null && (!isFinite(amount) || amount < 0)) return;
+  otherCurrency.setCustomValidity(amount !== null && currencyChoice === "Other" && !currency ? "Enter a three-letter currency code." : "");
+  if (amount !== null && !currency) {
+    otherCurrency.reportValidity();
+    return;
+  }
 
   var perks = loadPerks();
-  perks.push({
+  var perk = {
     id: "perk-" + Date.now().toString(36),
     name: name,
     provider: provider,
     expiry: expiry,
     notes: notes
-  });
+  };
+  if (amount !== null) {
+    perk.amount = amount;
+    perk.currency = currency || "USD";
+  }
+  perks.push(perk);
   savePerks(perks);
   event.target.reset();
+  syncCurrencyInput();
   render();
+}
+
+function syncCurrencyInput() {
+  var currency = document.getElementById("perk-currency").value;
+  var amount = document.getElementById("perk-amount").value.trim();
+  var otherCurrency = document.getElementById("perk-other-currency");
+  var isOther = currency === "Other";
+  otherCurrency.parentNode.hidden = !isOther;
+  otherCurrency.required = isOther && amount !== "";
+  if (!isOther) otherCurrency.setCustomValidity("");
 }
 
 function onListClick(event) {
@@ -325,6 +400,8 @@ function onSortChange(event) {
 }
 
 document.getElementById("perk-form").addEventListener("submit", addPerk);
+document.getElementById("perk-currency").addEventListener("change", syncCurrencyInput);
+document.getElementById("perk-amount").addEventListener("input", syncCurrencyInput);
 document.getElementById("perk-list").addEventListener("click", onListClick);
 document.querySelector(".filters").addEventListener("click", onFilterClick);
 document.getElementById("perk-search").addEventListener("input", onSearchInput);

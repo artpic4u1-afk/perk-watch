@@ -40,12 +40,15 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
   color: #3c4a57;
 }
 
-.add-form input {
+.add-form input,
+.add-form select {
   margin-top: 4px;
   padding: 8px 10px;
   border: 1px solid #c3ced7;
   border-radius: 6px;
   font-size: 1rem;
+  background: #fff;
+  color: #1c2733;
 }
 
 .add-form button {
@@ -164,6 +167,7 @@ h2 { font-size: 1.2rem; margin: 24px 0 12px; }
 
 .perk-notes { margin: 8px 0 0; color: #3c4a57; font-size: 0.95rem; }
 .expiry-date { margin: 4px 0 0; color: #5a6b7a; font-size: 0.85rem; }
+.perk-amount { margin: 6px 0 0; color: #1c2733; font-size: 0.9rem; font-weight: 600; }
 
 .delete-btn {
   margin-top: 10px;
