@@ -194,12 +194,12 @@ function buildCalendar(perks) {
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
       "DESCRIPTION:" + escapeICSText("Perk expires in 7 days: " + perk.name),
-      "TRIGGER:-P6DT15H",
+      "TRIGGER:-P7D",
       "END:VALARM",
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
       "DESCRIPTION:" + escapeICSText("Perk expires in 1 day: " + perk.name),
-      "TRIGGER:-PT15H",
+      "TRIGGER:-P1D",
       "END:VALARM",
       "END:VEVENT"
     );
